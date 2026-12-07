@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo App — Tempel di Papan Gabus</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:#B98A5A;color:#3A2E25;min-height:100vh;padding:24px 16px;font-size:16px;background-image:radial-gradient(rgba(58,46,37,.25) 1.5px,transparent 1.5px),radial-gradient(rgba(255,255,255,.12) 1.5px,transparent 1.5px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
+.container{max-width:760px;margin:0 auto}
+header{text-align:center;margin-bottom:20px;color:#FFF6E5;text-shadow:0 2px 4px rgba(58,46,37,.4)}
+header h1{font-size:30px}
+header h1 .tempel{font-style:italic;color:#FFE082}
+header p{font-size:16px;margin-top:4px;opacity:.95}
+.tambah{background:#FFFDF6;border-radius:12px;padding:18px 18px 14px;margin-bottom:18px;box-shadow:0 6px 16px rgba(58,46,37,.3)}
+.tambah .baris{display:flex;gap:10px;flex-wrap:wrap}
+#inputTugas{flex:1;min-width:200px;padding:13px 14px;font-size:16px;font-family:inherit;border:2px solid #E0C9A6;border-radius:8px;outline:none;color:#3A2E25}
+#inputTugas:focus{border-color:#B98A5A}
+#btnTambah{padding:13px 22px;font-size:16px;font-weight:700;font-family:inherit;border:none;border-radius:8px;cursor:pointer;background:#E53935;color:#fff;min-height:50px;transition:transform 150ms ease,filter 150ms ease}
+#btnTambah:active{transform:scale(.96)}
+.warna{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.warna span{font-size:14px;font-weight:600;color:#6B5847}
+.warna button{width:32px;height:32px;border-radius:50%;border:2px solid rgba(0,0,0,.15);cursor:pointer;padding:0}
+.warna button.pilih{border-color:#3A2E25;box-shadow:0 0 0 2px #fff,0 0 0 4px #3A2E25}
+.filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.filter button{padding:9px 16px;font-size:15px;font-weight:700;font-family:inherit;border:none;border-radius:999px;cursor:pointer;background:rgba(255,253,246,.9);color:#3A2E25;min-height:44px;box-shadow:0 2px 6px rgba(58,46,37,.25)}
+.filter button.aktif{background:#3A2E25;color:#FFE082}
+.filter .sisa{margin-left:auto;font-size:15px;font-weight:700;color:#FFF6E5;text-shadow:0 1px 3px rgba(58,46,37,.4)}
+#btnHapusSelesai{margin-left:0}
+.papan{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:16px}
+.catatan{border-radius:4px;padding:16px 14px 12px;min-height:130px;position:relative;box-shadow:0 6px 12px rgba(58,46,37,.35);display:flex;flex-direction:column}
+.catatan:nth-child(odd){transform:rotate(-1.2deg)}
+.catatan:nth-child(even){transform:rotate(1deg)}
+.catatan::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:26px;height:26px;background:#E53935;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.catatan .teks{font-size:16px;line-height:1.5;font-weight:600;flex:1;word-break:break-word}
+.catatan.selesai .teks{text-decoration:line-through;opacity:.55}
+.catatan .aksi{display:flex;gap:8px;margin-top:12px}
+.catatan .aksi button{padding:8px 12px;font-size:14px;font-weight:700;font-family:inherit;border:none;border-radius:6px;cursor:pointer;background:rgba(255,255,255,.75);color:#3A2E25;min-height:40px}
+.catatan .aksi button.hapus{background:rgba(58,46,37,.12)}
+.catatan .tanggal{font-size:12px;color:rgba(58,46,37,.6);margin-top:8px}
+.kosong{grid-column:1/-1;text-align:center;padding:36px 16px;background:rgba(255,253,246,.85);border-radius:12px;color:#6B5847;font-size:16px;box-shadow:0 4px 12px rgba(58,46,37,.25)}
+footer{font-size:14px;color:#FFF6E5;text-align:center;margin-top:24px;line-height:1.8;text-shadow:0 1px 3px rgba(58,46,37,.4)}
+footer a{color:#FFE082;text-decoration:none}
+footer a:hover{text-decoration:underline}
+button:focus-visible{outline:3px solid #3A2E25;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.catatan{transform:none!important}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Todo App — <span class="tempel">Papan Gabus</span></h1>
+    <p>Tempel tugasmu seperti sticky note. Centang kalau sudah beres. Tersimpan otomatis di HP ini.</p>
+  </header>
+
+  <div class="tambah">
+    <div class="baris">
+      <input id="inputTugas" type="text" placeholder="Tulis tugas baru… misal: Order BUAT 35 lot" maxlength="120">
+      <button type="button" id="btnTambah">📌 Tempel</button>
+    </div>
+    <div class="warna" id="pilihWarna">
+      <span>Warna catatan:</span>
+      <button type="button" data-warna="#FFF176" style="background:#FFF176" aria-label="Kuning"></button>
+      <button type="button" data-warna="#F8BBD0" style="background:#F8BBD0" aria-label="Pink"></button>
+      <button type="button" data-warna="#C8E6C9" style="background:#C8E6C9" aria-label="Hijau"></button>
+      <button type="button" data-warna="#BBDEFB" style="background:#BBDEFB" aria-label="Biru"></button>
+      <button type="button" data-warna="#E1BEE7" style="background:#E1BEE7" aria-label="Ungu"></button>
+    </div>
+  </div>
+
+  <div class="filter">
+    <button type="button" data-filter="semua" class="aktif">Semua</button>
+    <button type="button" data-filter="aktif">Belum beres</button>
+    <button type="button" data-filter="selesai">Sudah beres</button>
+    <button type="button" id="btnHapusSelesai">🗑️ Hapus yang beres</button>
+    <span class="sisa" id="sisa">0 tugas tersisa</span>
+  </div>
+
+  <div class="papan" id="papan"></div>
+
+  <footer>Todo App — open source (MIT)<br>Dibuat oleh <a href="https://github.com/rafiedotid">rafiedotid</a> · Sponsored by <a href="https://mirai-pedia.com">Mirai Pedia</a></footer>
+</div>
+
+<script>
+var KUNCI = "todo-app-rafiedotid";
+var todos = [];
+var filterAktif = "semua";
+var warnaPilih = "#FFF176";
+
+function muat() {
+  try {
+    var mentah = localStorage.getItem(KUNCI);
+    todos = mentah ? JSON.parse(mentah) : [];
+    if (!Array.isArray(todos)) todos = [];
+  } catch (e) { todos = []; }
+}
+
+function simpan() {
+  try { localStorage.setItem(KUNCI, JSON.stringify(todos)); } catch (e) {}
+}
+
+function tambahTugas(teks, warna) {
+  var t = (teks || "").trim();
+  if (!t) return null;
+  var item = { id: Date.now() + Math.floor(Math.random() * 1000), teks: t, selesai: false, warna: warna || warnaPilih, dibuat: new Date().toISOString().slice(0, 10) };
+  todos.unshift(item);
+  simpan();
+  return item;
+}
+
+function toggleTugas(id) {
+  for (var i = 0; i < todos.length; i++) {
+    if (todos[i].id === id) { todos[i].selesai = !todos[i].selesai; simpan(); return todos[i]; }
+  }
+  return null;
+}
+
+function hapusTugas(id) {
+  todos = todos.filter(function (t) { return t.id !== id; });
+  simpan();
+}
+
+function hapusSelesai() {
+  todos = todos.filter(function (t) { return !t.selesai; });
+  simpan();
+}
+
+function tugasTampil() {
+  if (filterAktif === "aktif") return todos.filter(function (t) { return !t.selesai; });
+  if (filterAktif === "selesai") return todos.filter(function (t) { return t.selesai; });
+  return todos;
+}
+
+function hitungSisa() {
+  var n = 0;
+  for (var i = 0; i < todos.length; i++) if (!todos[i].selesai) n++;
+  return n;
+}
+
+function render() {
+  var papan = document.getElementById("papan");
+  papan.innerHTML = "";
+  var tampil = tugasTampil();
+  if (tampil.length === 0) {
+    var kosong = document.createElement("div");
+    kosong.className = "kosong";
+    kosong.textContent = todos.length === 0 ? "Papan masih kosong — tempel tugas pertamamu di atas 📌" : "Tidak ada tugas di filter ini.";
+    papan.appendChild(kosong);
+  }
+  for (var i = 0; i < tampil.length; i++) {
+    var t = tampil[i];
+    var el = document.createElement("div");
+    el.className = "catatan" + (t.selesai ? " selesai" : "");
+    el.style.background = t.warna;
+    var teks = document.createElement("div");
+    teks.className = "teks";
+    teks.textContent = t.teks;
+    var aksi = document.createElement("div");
+    aksi.className = "aksi";
+    var btnCentang = document.createElement("button");
+    btnCentang.type = "button";
+    btnCentang.textContent = t.selesai ? "↩️ Batalkan" : "✅ Beres";
+    btnCentang.setAttribute("data-id", t.id);
+    btnCentang.setAttribute("data-aksi", "toggle");
+    var btnHapus = document.createElement("button");
+    btnHapus.type = "button";
+    btnHapus.className = "hapus";
+    btnHapus.textContent = "✕ Hapus";
+    btnHapus.setAttribute("data-id", t.id);
+    btnHapus.setAttribute("data-aksi", "hapus");
+    aksi.appendChild(btnCentang);
+    aksi.appendChild(btnHapus);
+    var tgl = document.createElement("div");
+    tgl.className = "tanggal";
+    tgl.textContent = "Ditempel " + t.dibuat;
+    el.appendChild(teks);
+    el.appendChild(aksi);
+    el.appendChild(tgl);
+    papan.appendChild(el);
+  }
+  var sisa = hitungSisa();
+  document.getElementById("sisa").textContent = sisa + " tugas tersisa";
+}
+
+document.getElementById("btnTambah").addEventListener("click", function () {
+  var input = document.getElementById("inputTugas");
+  var item = tambahTugas(input.value);
+  if (item) { input.value = ""; input.focus(); render(); }
+});
+
+document.getElementById("inputTugas").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") document.getElementById("btnTambah").click();
+});
+
+var tombolWarna = document.querySelectorAll("#pilihWarna button");
+for (var i = 0; i < tombolWarna.length; i++) {
+  if (tombolWarna[i].getAttribute("data-warna") === warnaPilih) tombolWarna[i].classList.add("pilih");
+  tombolWarna[i].addEventListener("click", function () {
+    warnaPilih = this.getAttribute("data-warna");
+    for (var j = 0; j < tombolWarna.length; j++) tombolWarna[j].classList.remove("pilih");
+    this.classList.add("pilih");
+  });
+}
+
+var tombolFilter = document.querySelectorAll("[data-filter]");
+for (var k = 0; k < tombolFilter.length; k++) {
+  tombolFilter[k].addEventListener("click", function () {
+    filterAktif = this.getAttribute("data-filter");
+    for (var j = 0; j < tombolFilter.length; j++) tombolFilter[j].classList.remove("aktif");
+    this.classList.add("aktif");
+    render();
+  });
+}
+
+document.getElementById("btnHapusSelesai").addEventListener("click", function () {
+  hapusSelesai();
+  render();
+});
+
+document.getElementById("papan").addEventListener("click", function (e) {
+  var target = e.target;
+  if (!target.getAttribute) return;
+  var aksi = target.getAttribute("data-aksi");
+  var id = Number(target.getAttribute("data-id"));
+  if (aksi === "toggle") { toggleTugas(id); render(); }
+  if (aksi === "hapus") { hapusTugas(id); render(); }
+});
+
+muat();
+render();
+</script>
+</body>
+</html>
